@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MindWhisper Chat</title>
+  <link rel="stylesheet" href="chat.css" />
+</head>
+<body>
+
+  <!-- Animated Background -->
+  <div class="bg-animation">
+    <div class="floating-orb orb1"></div>
+    <div class="floating-orb orb2"></div>
+    <div class="floating-orb orb3"></div>
+    <div class="floating-orb orb4"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav>
+    <div class="nav-container">
+      <div class="logo">MindWhisper</div>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="chat.html" class="active">Chat</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Chat UI -->
+  <div class="chat-interface">
+    <div class="chat-header">
+  <h1 class="chat-title">Chat With MindWhisper</h1>
+  <p class="chat-subtitle">👋 Hi there, I’m here to listen. You can talk to me about anything.</p>
+</div>
+
+
+    <div id="chatMessages" class="chat-messages"></div>
+
+    <input type="text" id="userInput" placeholder="Type your message..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <div class="bg-animation">
+    <!-- orbs here -->
+  </div>
+
+  <nav> <!-- nav stays as is --> </nav>
+
+  <!-- WRAPPER FOR CENTERING -->
+  <div class="chat-wrapper">
+    <div class="chat-interface">
+      <!-- chat content -->
+    </div>
+  </div>
+
+
+  <script>
+  async function sendMessage() {
+    const input = document.getElementById("userInput");
+    const chatBox = document.getElementById("chatMessages");
+    const message = input.value.trim();
+
+    if (message) {
+      // Show user message
+      const userDiv = document.createElement("div");
+      userDiv.classList.add("user-msg");
+      userDiv.textContent = message;
+      chatBox.appendChild(userDiv);
+      input.value = "";
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      try {
+        // Send POST request to Flask backend
+        const response = await fetch("http://127.0.0.1:5001/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: message })
+        });
+
+        const data = await response.json();
+        const botDiv = document.createElement("div");
+        botDiv.classList.add("bot-msg");
+
+        if (response.ok && data.answer) {
+          botDiv.textContent = "Bot says: " + data.answer;
+        } else {
+          botDiv.textContent = "Bot says: Sorry, something went wrong.";
+        }
+
+        chatBox.appendChild(botDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      } catch (error) {
+        const errorDiv = document.createElement("div");
+        errorDiv.classList.add("bot-msg");
+        errorDiv.textContent = "Bot says: Couldn't reach the server.";
+        chatBox.appendChild(errorDiv);
+      }
+    }
+  }
+
+  // Optional: Press Enter to send
+  document.getElementById("userInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") sendMessage();
+  });
+</script>
+
+
+
+</body>
+</html>
